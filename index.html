@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Road to 1,000 vendors</title>
+<meta name="description" content="Beli Holiday vendor signup tracker: log daily calls and signups and follow progress to 1,000 vendors.">
+<link rel="icon" href="logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1412);--ink:light-dark(#2e1f1b,#fbeee6);--soft:light-dark(#6b5650,#cdb5aa);--line:light-dark(#e6dbd5,#4a3630);--sand:#f3dcae;--sea:#8fd8bf;--green:#13b562;--gtext:light-dark(#08733b,#4fdc92);--pale:light-dark(#d9f3e4,#1f4633);--orange:#fb7423;--card:light-dark(#fff,#2a1d19);--trunk:#5a3620}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,40px)}h3{margin:0;font-size:18px}p{margin:0;max-width:68ch}
+.band{padding:clamp(32px,5vw,64px) max(16px,calc((100% - 1200px)/2),4vw)}.soft{color:var(--soft)}small,.small{font-size:14.5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,56px)}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input{font:inherit;font-size:17px;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:600 16px Barlow,sans-serif;min-height:46px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer}
+button.go{background:var(--green);border-color:var(--green);color:#1c100c}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{display:grid!important;grid-template-columns:8.5em 1fr;border:0!important;padding:2px 0!important;text-align:start!important}.stack td::before{content:attr(data-l);color:var(--soft)}}
+</style></head><body>
+<style>
+header{background:#fff;padding:10px max(16px,calc((100% - 1200px)/2),4vw);display:flex;justify-content:space-between;align-items:center;gap:16px;color:#2e1f1b}
+header img{height:72px;display:block}header p{font-size:15px;text-align:end}
+.hero{background:var(--orange);color:#2e1f1b;padding-bottom:0;text-align:center;overflow:hidden}
+.hero h1{display:grid;justify-items:center}.hero h1 span{font-size:clamp(26px,4.2vw,48px)}
+.hero h1 b{white-space:nowrap;font-size:min(22vw,300px);line-height:.82;letter-spacing:-.02em;color:#fff;text-shadow:0 .035em 0 #2e1f1b;margin:.06em 0 .12em}
+#unlock{font-size:19px;font-weight:600;margin:14px auto 0}
+.count{font-size:clamp(72px,11vw,128px);line-height:.9;margin:0 0 10px}.count span{font-size:.36em}
+#pace{font-size:19px;font-weight:600}
+.log{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
+.log .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.log .top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+#target{font-size:clamp(26px,3vw,32px)}#msg{min-height:1.5em;font-size:15px}
+#scene{display:block;width:100vw;max-width:none;margin-left:calc(50% - 50vw);height:clamp(220px,28vw,320px);margin-top:4px}
+#scene text{font-family:Barlow,sans-serif;fill:#2e1f1b;text-anchor:middle}
+</style>
+<header><img src="logo.png" alt="Beli Holiday"><p id="dates"></p></header>
+<main>
+<section class="band hero"><h1><span>Our goal</span><b id="huge">RM500K</b><span>every month, with 1,000 vendors</span></h1><p id="unlock">Every signup adds RM500 a month.</p><svg id="scene" role="img" aria-label="Six green palms, one for each month, with a tick on each goal reached"></svg></section>
+
+<style>
+#ach .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 32px;margin-top:18px}
+#ach .big{font-size:clamp(52px,9vw,104px);line-height:.95;color:var(--gtext)}#ach .of{font-size:clamp(24px,3.4vw,38px);color:var(--ink)}
+#meter{height:44px;border-radius:10px;background:var(--line);position:relative;overflow:hidden;margin:18px 0 12px}
+#meter i{position:absolute;inset:0 auto 0 0;width:0}#pot{background:light-dark(#9fdfbd,#2f7a55)}#act{background:var(--green)}
+#ach ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 32px}#ach li::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px;background:var(--green)}#ach li+li::before{background:light-dark(#9fdfbd,#2f7a55)}
+</style>
+<section class="band" id="ach" style="border-bottom:1px solid var(--line)"><h2>Current revenue vs our goal</h2>
+<div class="top"><div><div class="big" id="cur"></div><div class="big of">of RM500,000 a month</div></div><div class="big" id="pct"></div></div>
+<div id="meter" role="img" aria-label="Progress to RM500,000 a month"><i id="pot"></i><i id="act"></i></div>
+<ul><li id="l1"></li><li id="l2"></li></ul></section>
+<section class="band"><div class="two"><div>
+<div class="big count"><b id="signed">0</b> <span>signed</span></div>
+<p id="pace">Loading your saved signups…</p><p id="next" style="margin-top:6px"></p>
+<div class="money"><div><h3>Earned so far</h3><div class="big" id="biz"></div><p class="soft" id="biz2"></p></div><div><h3>Future monthly income</h3><div class="big" id="mrr"></div><p class="soft" id="mrr2"></p></div></div></div>
+<form class="log" id="form"><h2 id="target">Input your total sign ups and calls made for the day</h2>
+<label>Day<input type="date" id="f-date"></label>
+<div class="row"><label>Vendors signed<input type="number" id="f-signs" min="0" max="999" inputmode="numeric" placeholder="0"></label><label>Calls made<input type="number" id="f-calls" min="0" max="9999" inputmode="numeric" placeholder="0"></label></div>
+<label>Notes (optional)<input id="f-note" maxlength="500"></label>
+<button class="go" type="submit" id="save">Save</button><div id="msg" role="status"></div></form>
+</div></section>
+
+<style>
+.money{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:24px}
+.money .big{font-size:clamp(44px,5vw,60px);margin:4px 0;color:var(--gtext)}
+.each{background:var(--green);color:#1c100c}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,3vw,40px);margin:22px 0 18px}.steps .big{font-size:clamp(34px,7vw,72px)}.steps>div{border-top:2px solid #1c100c;padding-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}th{text-align:start;font-size:15px;color:var(--soft);font-weight:600;padding:8px 10px 8px 0;vertical-align:bottom}td{border-top:1px solid var(--line);padding:13px 10px 13px 0;vertical-align:top}
+#plan th:nth-child(n+2),#plan td:nth-child(n+2){text-align:end}#plan th:last-child,#plan td:last-child{padding-right:0}#plan tfoot td{font-weight:700;border-top:2px solid var(--ink)}#plan small{display:block;color:var(--soft)}#plan .got{color:var(--gtext);font-weight:700}#plan th small{font-weight:400}#plan .open td{color:var(--soft)}
+@media(max-width:640px){#plan{font-size:14.5px}#plan th{font-size:13px}#plan th small,#plan td small{font-size:13px}#plan th,#plan td{padding-right:6px}#plan b{font-weight:600}}
+</style>
+<section class="band each"><h2>What each vendor pays</h2><div class="steps"><div><div class="big">RM150</div>Month 1</div><div><div class="big">RM150</div>Month 2</div><div><div class="big">RM500</div>Every month from month 3</div></div><p>One signup is worth <b>RM5,300</b> to Beli Holiday in its first year.</p></section>
+<section class="band"><h2>The six-month plan</h2><p class="soft" style="margin-top:8px">Each month fills in as you log signups.</p><table id="plan"><thead><tr><th>Month</th><th>Calls</th><th>New vendors</th><th>Actual revenue<small>RM150 each</small></th><th>Potential<small>RM500 each a month</small></th></tr></thead><tbody></tbody><tfoot></tfoot></table></section>
+
+<section class="band"><h2>Daily log</h2><p id="best" class="soft" style="margin-top:8px"></p><table class="stack" id="hist"><thead><tr><th>Day</th><th>Signed</th><th>Calls</th><th>Notes</th><th></th></tr></thead><tbody></tbody></table><button type="button" id="more" hidden style="margin-top:14px">Show all days</button></section>
+
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=(x,d=0)=>Number(x).toLocaleString('en-MY',{maximumFractionDigits:d}),rm=x=>'RM'+n(Math.round(x)),num=x=>Number.isFinite(+x)?+x:0;
+const DEF={start:'2027-01-04',months:[167,167,167,167,166,166],days:5,close:5,keep:100,p1:150,p2:500};
+const S=DEF;let log=new Map(),db=null,ready=false,all=false,dirty=false,busy=false,confirmDel='';
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)},K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>K(new Date()),
+addM=(d,m)=>{const r=new Date(d.getFullYear(),d.getMonth()+m,1,12),l=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),l));return r},
+addD=(d,k)=>{const r=new Date(d);r.setDate(r.getDate()+k);return r},fmt=(d,o={day:'numeric',month:'short'})=>d.toLocaleDateString('en-GB',o);
+const work=(a,b)=>{let c=0;for(let d=new Date(a);d<b;d=addD(d,1)){const w=d.getDay();if(S.days>=7||(w!==0&&(S.days>=6||w!==6)))c++}return c};
+const price=k=>k<2?S.p1:S.p2*S.keep/100;
+// revenue for six plan months from signups per plan month
+const revenue=m=>m.map((_,i)=>m.slice(0,i+1).reduce((t,v,j)=>t+v*price(i-j),0));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function model(){
+ const st=D(S.start),edge=[...Array(7)].map((_,i)=>addM(st,i)),t=D(today()),goal=sum(S.months);
+ const wd=S.months.map((_,i)=>work(edge[i],edge[i+1])),cum=S.months.map((_,i)=>sum(S.months.slice(0,i+1)));
+ const got=[0,0,0,0,0,0],made=[0,0,0,0,0,0];let signed=0,calls=0,billed=0,before=0,now=0;
+ for(const[k,r]of log){const d=D(k);signed+=r.signs;calls+=r.calls;if(k<today())before+=r.signs;
+  let i=0;while(i<5&&d>=edge[i+1])i++;if(d<edge[6]){got[i]+=r.signs;made[i]+=r.calls}
+  let cur=0;for(let p=0;;p++){if(addM(d,p)>t)break;cur=price(p);billed+=r.signs*cur}now+=r.signs*cur;}
+ let mi=0;while(mi<5&&t>=edge[mi+1])mi++;
+ const pre=t<edge[0],over=t>=edge[6];
+ const from=pre?edge[0]:t,left=over?0:Math.max(1,work(from,edge[mi+1])),need=Math.max(0,cum[mi]-before);
+ const target=over?Math.max(0,goal-signed):Math.ceil(need/left);
+ const due=over?goal:pre?0:(cum[mi-1]||0)+S.months[mi]*work(edge[mi],t)/Math.max(1,wd[mi]);
+ return{edge,t,goal,wd,cum,got,made,signed,calls,billed,now,before,mi,pre,over,target,due,rev:revenue(S.months),booked:revenue(got)}
+}
+let M;
+function scene(){
+ const s=$('scene'),W=s.clientWidth,H=s.clientHeight;if(!W||!M)return;const base=H-58,cw=W/6;
+ const p=Math.min(1,M.signed/Math.max(1,M.goal)),r=Math.min(74,W*.1),sy=base+r*.35-p*(base-r-18+r*.35);
+ let o=`<circle cx="${W*.5}" cy="${sy}" r="${r}" fill="#ffd75e"/><rect y="${base-34}" width="${W}" height="60" fill="var(--sea)"/><path d="M0 ${base-6}Q${W*.25} ${base-24} ${W*.5} ${base-8}T${W} ${base-12}V${H}H0Z" fill="var(--sand)"/>`;
+ const palm=(x,h,a,b)=>{const top=base-h,z=Math.min(cw*.42,h*.42),lean=z*.16;let q=`<path d="M${x-5} ${base+4}Q${x-2} ${base-h*.5} ${x+lean-2.5} ${top}h5Q${x+5} ${base-h*.5} ${x+6} ${base+4}Z" fill="${a}"/>`;
+  for(const g of[-175,-150,-118,-62,-30,-5,22,158]){const A=g*Math.PI/180,ex=x+lean+Math.cos(A)*z,ey=top+Math.sin(A)*z*.75+z*.28,cx=x+lean+Math.cos(A)*z*.6,cy=top+Math.sin(A)*z*.85-z*.22;q+=`<path d="M${x+lean} ${top}Q${cx} ${cy} ${ex} ${ey}Q${cx} ${cy+z*.3} ${x+lean} ${top+3}Z" fill="${b}"/>`}return q};
+ S.months.forEach((m,i)=>{const x=cw*(i+.5),h=(base-62)*(.42+.58*M.cum[i]/Math.max(1,M.goal));
+  const hit=m&&M.signed>=M.cum[i];o+=palm(x,h,'var(--trunk)','#0b7d41')+`<text x="${x}" y="${base+25}" font-size="19" font-weight="700">${n(M.cum[i])}${hit?' ✓':''}</text><text x="${x}" y="${base+44}" font-size="14">${W<560?'M':'Month '}${i+1}</text>`});
+ s.innerHTML=o;
+}
+function history(){
+ const rows=[...log].filter(r=>r[1].signs||r[1].calls||r[1].note).sort((a,b)=>a[0]<b[0]?1:-1),b=rows.reduce((x,r)=>r[1].signs>(x?.[1].signs||0)?r:x,null);
+ $('best').textContent=b?`Best day so far: ${n(b[1].signs)} signed on ${fmt(D(b[0]))}.`:'No days logged yet. The first signup you save at the top will show here.';
+ $('hist').hidden=!rows.length;$('more').hidden=all||rows.length<=5;
+ const L=['Day','Signed','Calls','Notes',''];
+ $('hist').tBodies[0].innerHTML=(all?rows:rows.slice(0,5)).map(([k,r])=>'<tr>'+[fmt(D(k),{weekday:'short',day:'numeric',month:'short'}),n(r.signs),n(r.calls),esc(r.note)||'–',`<button type="button" data-e="${esc(k)}">Edit</button> <button type="button" data-d="${esc(k)}">${confirmDel===k?'Confirm delete':'Delete'}</button>`].map((c,i)=>`<td data-l="${L[i]}"><span>${c}</span></td>`).join('')+'</tr>').join('')}
+function render(){
+ M=model();const m=M,e=m.edge,last=addD(e[6],-1),y={day:'numeric',month:'short',year:'numeric'};
+$('dates').textContent=fmt(e[0],y)+' to '+fmt(last,y);
+ $('signed').textContent=n(m.signed);
+ if(ready||!db){const gap=Math.round(m.signed-m.due),dd=Math.round((e[0]-m.t)/864e5);
+ $('pace').textContent=m.signed>=m.goal&&m.goal?'You did it. Every vendor on the plan is signed.':m.pre?`Starts in ${dd} day${dd===1?'':'s'}. Any signup before then is a head start.`:m.over?`${n(m.goal-m.signed)} to go. The six months have ended.`:gap>0?`${n(gap)} ahead of plan`:gap<0?`${n(-gap)} behind plan`:'Right on plan';}
+ const ni=m.cum.findIndex(c=>c>m.signed);$('next').textContent=ni<0?'':`${n(m.cum[ni]-m.signed)} more to reach the Month ${ni+1} goal.`;
+ const v=x=>`${n(x)} vendor${x===1?'':'s'}`;
+ const G=m.goal*S.p2,full=m.signed*S.p2,pc=x=>x/Math.max(1,G)*100,w=x=>x?`max(6px,${Math.min(100,pc(x))}%)`:'0';
+ $('cur').textContent=rm(m.now);$('pct').textContent=n(pc(m.now),pc(m.now)<1?2:1)+'%';$('act').style.width=w(m.now);$('pot').style.width=w(full);
+ $('l1').textContent=`Now: ${rm(m.now)} a month from ${v(m.signed)}`;$('l2').textContent=`Once they all pay RM${n(S.p2)}: ${rm(full)} a month (${n(pc(full),pc(full)<1?2:1)}%)`;
+ $('biz').textContent=rm(m.billed);$('biz2').textContent=`From ${v(m.signed)}, all monthly payments to date`;
+ $('mrr').textContent=rm(m.signed*S.p2);$('mrr2').textContent=`${v(m.signed)} × RM${n(S.p2)}, once each reaches month 3`;
+ const row=(g,a)=>`<td>${n(a)}</td><td>${n(g)}</td><td>${rm(g*S.p1)}</td><td class="got">${rm(g*S.p2)}</td>`;
+ $('plan').tBodies[0].innerHTML=S.months.map((_,i)=>{const f=m.got[i]||m.made[i];return`<tr class="${f?'':'open'}"><td><b class="nw">Month ${i+1}</b><small class="nw">${fmt(e[i])}</small></td>${f?row(m.got[i],m.made[i]):'<td>–</td><td>–</td><td>–</td><td>–</td>'}</tr>`}).join('');
+ $('plan').tFoot.innerHTML=sum(m.got)||sum(m.made)?`<tr><td>Total</td>${row(sum(m.got),sum(m.made))}</tr>`:'';
+ history();scene();lock();
+}
+const lock=()=>{const off=!ready||busy;$('save').disabled=off};
+function fillDay(k){const r=log.get(k);$('f-date').value=k;$('f-signs').value=r?.signs??'';$('f-calls').value=r?.calls??'';$('f-note').value=r?.note??'';dirty=false;picked=k!==today()}
+let picked=false;
+async function put(fn,ok,el='msg'){if(!ready||busy)return false;busy=true;lock();$(el).textContent='Saving…';try{await fn();$(el).textContent=ok;return true}catch(e){$(el).textContent=e?.code==='invalid_argument'?'Not saved. Please try again.':'Not saved. This browser may be out of storage or blocking it.';return false}finally{busy=false;lock()}}
+const rec=(k,r)=>db.doc('log/'+k).set(r);
+$('form').onsubmit=async e=>{e.preventDefault();const k=picked?$('f-date').value:today();if(!k)return $('msg').textContent='Choose a day first.';if(k>today())return $('msg').textContent='That day has not happened yet.';
+ const nr={signs:Math.max(0,Math.round(num($('f-signs').value))),calls:Math.max(0,Math.round(num($('f-calls').value))),note:$('f-note').value.trim()};
+ if(await put(()=>rec(k,nr),`Saved ${fmt(D(k))}: ${n(nr.signs)} signed, ${n(nr.calls)} calls.`)){log.set(k,nr);fillDay(today());render()}};
+$('f-date').onchange=()=>{const k=$('f-date').value;if(k)fillDay(k)};
+for(const i of['f-signs','f-calls','f-note'])$(i).oninput=()=>{dirty=true};
+$('hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{e:ed,d}=b.dataset;if(ed){fillDay(ed);$('form').scrollIntoView({block:'center'});$('f-signs').focus({preventScroll:true})}else if(confirmDel!==d){confirmDel=d;history()}else{confirmDel='';if(await put(()=>db.doc('log/'+d).delete(),`Deleted ${fmt(D(d))}.`))log.delete(d);render()}};
+$('more').onclick=()=>{all=true;history()};
+// size the goal to fill the width in whichever font loaded
+const fit=()=>{const h=$('huge'),w=h.parentElement.clientWidth;h.style.fontSize='100px';h.style.fontSize=Math.min(320,Math.floor(w*.97/h.offsetWidth*100))+'px'};
+new ResizeObserver(()=>{fit();scene()}).observe($('scene'));document.fonts?.ready.then(fit);
+let day=today();setInterval(()=>{if(today()!==day){day=today();if(!dirty&&!picked)fillDay(day);render()}},60000);
+function boot(d){
+ fillDay(today());render();
+ if(d?.f){picked=d.picked;[$('f-date').value,$('f-signs').value,$('f-calls').value,$('f-note').value]=d.f;dirty=true}
+ start()}
+// Saves the daily log in this browser only. To share one log between devices,
+// replace this with a hosted database that offers the same three calls.
+function localStore(){
+ const KEY='beli-holiday-log',read=()=>JSON.parse(localStorage.getItem(KEY)||'{}'),subs=[];
+ localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');
+ const tell=()=>subs.forEach(f=>f()),write=o=>{localStorage.setItem(KEY,JSON.stringify(o));tell()};
+ addEventListener('storage',e=>{if(e.key===KEY)tell()});
+ return{doc:path=>{const id=path.split('/')[1];return{set:async d=>write({...read(),[id]:d}),delete:async()=>{const o=read();delete o[id];write(o)}}},
+  collection:()=>({onSnapshot:next=>{const f=()=>{const o=read();next({docs:Object.keys(o).map(id=>({id,data:()=>o[id]})),metadata:{fromCache:false}})};subs.push(f);f()}})}
+}
+async function start(){
+ const no=()=>{ready=false;lock();$('pace').textContent='Saved signups are not available here.';$('msg').textContent='This browser is blocking saved data. Turn off private browsing or allow site storage, then reload.'};
+ const timer=setTimeout(()=>{if(!ready)$('msg').textContent='Still connecting to your saved signups…'},10000);
+ try{db=localStore()}catch{db=null}
+ if(!db){clearTimeout(timer);return no()}
+ let a=false;const go=()=>{if(a&&!ready){ready=true;clearTimeout(timer);$('msg').textContent='';if(!dirty&&!picked)fillDay(today())}render()};
+ const err=()=>{clearTimeout(timer);no()};
+ db.collection('log').onSnapshot(q=>{log=new Map(q.docs.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.id)).map(x=>{const r=x.data()||{};return[x.id,{signs:Math.max(0,num(r.signs)),calls:Math.max(0,num(r.calls)),note:String(r.note??'')}]}));if(!q.metadata.fromCache)a=true;if(!dirty&&!picked)fillDay(today());go()},err);
+}
+boot();
+}
+</script></body></html>
